@@ -1,7 +1,26 @@
 import React from 'react'
 import Table from 'components/Table'
-import { fp } from 'services/utils'
+import {
+    fp,
+    handleMultiValue,
+    formatISOTime,
+    formatISODate,
+} from 'services/utils'
 import PhoneLink from 'components/Controls/PhoneLink'
+
+const valueWrapper = (value, index = 0) => (
+    <div
+        key={`${value}-${index}`}
+        style={{ display: 'block', whiteSpace: 'nowrap' }}
+    >
+        {value}
+    </div>
+)
+const wrappedFormattedDate = (value) => valueWrapper(formatISODate(value))
+const wrappedFormattedTime = (value) => valueWrapper(formatISOTime(value))
+
+const getDates = (value) => handleMultiValue(value, wrappedFormattedDate)
+const getTimes = (value) => handleMultiValue(value, wrappedFormattedTime)
 
 const ProfileTable = ({ _t, translationKey, section, values }) => {
     const fieldToValue = (field) => {
@@ -15,33 +34,10 @@ const ProfileTable = ({ _t, translationKey, section, values }) => {
             case 'phoneLink':
                 return value ? <PhoneLink value={value} /> : ''
             case 'date':
-                if (!value) return ''
-                let dateVal = date.getDate()
-                if (dateVal < 10) dateVal = '0' + dateVal
-                let monthVal = date.getMonth() + 1
-                monthVal = monthVal.toString().padStart(2, '0')
-                return `${monthVal}/${dateVal}/${date.getFullYear()}`
+                return getDates(value)
             case 'time':
                 // we currently only support this for date or time data (time being in a 00:00:00 format)
-                if (!value) return ''
-                const timePattern = /^\d{2}:\d{2}:\d{2}$/
-                if (timePattern.test(value)) {
-                    const timeBlocks = value.split(':').map((t) => {
-                        return parseInt(t)
-                    })
-                    return `${
-                        timeBlocks[0] > 12 ? timeBlocks[0] - 12 : timeBlocks[0]
-                    }:${
-                        timeBlocks[1] < 10 ? '0' + timeBlocks[1] : timeBlocks[1]
-                    } ${timeBlocks[0] <= 12 ? 'AM' : 'PM'}`
-                }
-                let formatter = new Intl.DateTimeFormat('en-US', {
-                    hour: 'numeric',
-                    minute: 'numeric',
-                    hour12: true,
-                })
-                let formattedTime = formatter.format(date)
-                return formattedTime
+                return getTimes(value)
             default:
                 return ''
         }
