@@ -1,15 +1,23 @@
 import React from 'react'
 import Link from '@material-ui/core/Link'
-import { CONFIG } from 'services/config'
+import { formatPhone, handleMultiValue } from 'services/utils'
 
-const PhoneLink = ({ value }) => {
-    // Regular expression for common phone number formats
-    const phoneRegex =
-        /^(\+?\d{1,3}[-.\s]?)?(\(?\d{3}\)?[-.\s]?)?\d{3}[-.\s]?\d{4}$/
-
-    if (phoneRegex.test(value))
-        return <Link href={`tel:${value.replace(/\D/g, '')}`}>{value}</Link>
-    return value
+const phoneLinkFormatter = (value, index = 0, ismultiple) => {
+    if (!value.length) return ''
+    return (
+        <Link
+            key={`${value}-${index}`}
+            style={
+                ismultiple
+                    ? { display: 'block', whiteSpace: 'nowrap' }
+                    : { whiteSpace: 'nowrap' }
+            }
+            href={`tel:${value.replace(/\D/g, '')}`}
+        >
+            {formatPhone(value)}
+        </Link>
+    )
 }
+const PhoneLink = ({ value }) => handleMultiValue(value, phoneLinkFormatter)
 
 export default PhoneLink
